@@ -88,9 +88,15 @@ Copies `~/.dtvem/config/runtimes.json` to `.dtvem/runtimes.json`.
 List installed versions.
 
 ```bash
+# List all installed versions (all runtimes)
+dtvem list
+
+# List installed versions for specific runtime
 dtvem list python
 dtvem list node
 ```
+
+When run without arguments, shows all installed versions grouped by runtime with `(global)` indicator next to the global default version.
 
 ### `list-all`
 
@@ -177,7 +183,7 @@ dtvem help migrate
 | `init` | Initialize dtvem |
 | `install [runtime] [version]` | Install version(s) |
 | `uninstall <runtime> <version>` | Remove a version |
-| `list <runtime>` | List installed versions |
+| `list [runtime]` | List installed versions |
 | `list-all <runtime>` | List available versions |
 | `global <runtime> <version>` | Set global default |
 | `local <runtime> <version>` | Set local version |
