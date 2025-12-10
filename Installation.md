@@ -53,9 +53,37 @@ dtvem init
 
 This configures PATH automatically for your platform and shell.
 
+## Building from Source
+
+Requires Go 1.23+.
+
+```bash
+# Clone
+git clone https://github.com/dtvem/dtvem.git
+cd dtvem
+
+# Build using npm (recommended)
+npm install
+npm run build
+
+# Or build directly with Go
+go build -o dist/dtvem.exe ./src
+go build -o dist/dtvem-shim.exe ./src/cmd/shim
+
+# Initialize
+./dist/dtvem.exe init
+```
+
+For cross-platform builds:
+```bash
+GOOS=linux GOARCH=amd64 go build -o dist/dtvem ./src
+GOOS=darwin GOARCH=arm64 go build -o dist/dtvem ./src
+GOOS=windows GOARCH=amd64 go build -o dist/dtvem.exe ./src
+```
+
 ## Manual PATH Configuration
 
-If you prefer to configure PATH manually:
+If you prefer to configure PATH manually instead of using `dtvem init`:
 
 ### Windows (PowerShell)
 
@@ -82,22 +110,7 @@ Then reload:
 source ~/.bashrc  # or ~/.zshrc
 ```
 
-## Building from Source
-
-Requires Go 1.23+.
-
-```bash
-# Clone
-git clone https://github.com/dtvem/dtvem.git
-cd dtvem
-
-# Build
-go build -o dist/dtvem.exe ./src
-go build -o dist/dtvem-shim.exe ./src/cmd/shim
-
-# Initialize
-./dist/dtvem.exe init
-```
+**Important:** Both directories must be at the **beginning** of PATH to ensure dtvem-managed versions take precedence over system installations.
 
 ## Verifying Installation
 
@@ -130,7 +143,34 @@ After installation:
 
 2. Remove PATH entries added during installation
 
+## Troubleshooting
+
+### Command not found after installation
+
+Ensure PATH is configured correctly:
+```bash
+echo $PATH | tr ':' '\n' | head -5
+```
+
+The first entries should include `~/.dtvem/bin` and `~/.dtvem/shims`.
+
+### Permission denied (Unix)
+
+Ensure the binaries are executable:
+```bash
+chmod +x ~/.dtvem/bin/dtvem
+chmod +x ~/.dtvem/bin/dtvem-shim
+```
+
+### Windows Execution Policy
+
+If PowerShell blocks the install script:
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
 ## Next Steps
 
 - [Quick Start](Quick-Start) - Get started with dtvem
 - [Commands](Commands) - Full command reference
+- [Migration](Migration) - Import from nvm, pyenv, etc.

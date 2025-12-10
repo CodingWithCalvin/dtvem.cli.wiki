@@ -1,4 +1,4 @@
-This page covers contributing to dtvem, development setup, and CI/CD workflows.
+This page covers contributing to dtvem, development setup, testing, and CI/CD workflows.
 
 ## Prerequisites
 
@@ -35,17 +35,109 @@ Development tasks are available via npm:
 | `npm run clean` | Clean build artifacts |
 | `npm run check` | Run format, lint, and test |
 
+## Building
+
+```bash
+# Using npm (recommended)
+npm run build
+
+# Or directly with Go
+go build -o dist/dtvem.exe ./src
+go build -o dist/dtvem-shim.exe ./src/cmd/shim
+
+# Build for specific platforms
+GOOS=linux GOARCH=amd64 go build -o dist/dtvem ./src
+GOOS=darwin GOARCH=arm64 go build -o dist/dtvem ./src
+GOOS=windows GOARCH=amd64 go build -o dist/dtvem.exe ./src
+```
+
+## Testing
+
+```bash
+# Using npm (recommended)
+npm run test
+npm run test:coverage
+
+# Or directly with Go
+cd src && go test ./...
+cd src && go test ./internal/config -v
+cd src && go test -cover ./...
+```
+
+**Test Coverage (63+ tests):**
+- `internal/config` - Path helpers, environment variables, version resolution
+- `internal/path` - PATH checking, shim directory resolution
+- `internal/shim` - Runtime shim name mapping, file operations
+- `internal/runtime` - Version types, registry, provider contract test harness
+- `internal/ui` - Output formatting functions
+- `cmd` - Command validation and behavior
+- `runtimes/node` - Node.js provider contract validation
+- `runtimes/python` - Python provider contract validation
+
+---
+
 ## Commit Convention
 
-All commits must follow [Conventional Commits](https://www.conventionalcommits.org/).
+This project follows [Conventional Commits](https://www.conventionalcommits.org/).
 
-PR titles become commit messages on squash merge, so ensure your PR title follows the format:
+### Format
+
+```
+<type>(<scope>): <subject>
+
+<body>
+
+<footer>
+```
+
+### Types
+
+| Type | Description |
+|------|-------------|
+| `feat` | A new feature |
+| `fix` | A bug fix |
+| `docs` | Documentation only changes |
+| `style` | Code style changes (formatting) |
+| `refactor` | Code refactoring |
+| `perf` | Performance improvements |
+| `test` | Adding or updating tests |
+| `build` | Build system changes |
+| `ci` | CI/CD configuration changes |
+| `chore` | Other changes (maintenance) |
+| `revert` | Revert a previous commit |
+
+### Scopes
+
+- `node` - Node.js provider
+- `python` - Python provider
+- `cli` - CLI commands
+- `install` - Installation logic
+- `migrate` - Migration functionality
+- `shim` - Shim system
+- `config` - Configuration handling
+- `path` - PATH management
+- `ui` - User interface / output
+
+### Examples
+
+```
+feat(node): add support for Node.js 22.x
+fix(python): correct version detection on Windows
+docs: update installation instructions
+chore(ci): add coverage reporting workflow
+```
+
+### Pull Requests
+
+This project uses **squash merges**. The PR title becomes the commit message, so ensure it follows the format:
 
 ```
 <type>(<scope>): <subject>
 ```
 
-See [COMMIT_CONVENTION.md](https://github.com/dtvem/dtvem/blob/main/docs/COMMIT_CONVENTION.md) for full details.
+PR titles are validated automatically.
+
+---
 
 ## CI/CD Workflows
 
@@ -93,36 +185,78 @@ Preview release notes before creating a release:
 2. Click "Run workflow"
 3. Review the generated changelog in the workflow output
 
-### Release Process
+### Shared Workflows
 
-1. Ensure all tests pass: `npm run check`
-2. Push changes to `main` branch
-3. Preview changelog (optional)
-4. Trigger release workflow with version number
+The changelog generation workflow is shared across the dtvem organization via [dtvem/.github](https://github.com/dtvem/.github).
 
-See [Releasing](https://github.com/dtvem/dtvem#releasing) in the README for full details.
+---
 
-## Shared Workflows
+## Releasing
 
-The changelog generation workflow is shared across the dtvem organization via [dtvem/.github](https://github.com/dtvem/.github). This allows:
-- Consistent release notes across all org repos
-- Centralized maintenance of changelog logic
-- Easy updates to all repos at once
+To create a new release:
+
+1. **Ensure all tests pass:**
+   ```bash
+   npm run check
+   ```
+
+2. **Push changes to `main` branch**
+
+3. **Preview changelog (optional):**
+   - Go to Actions → Preview Changelog
+   - Click "Run workflow"
+
+4. **Trigger release workflow:**
+   - Go to [Actions → Release](https://github.com/dtvem/dtvem/actions/workflows/release.yml)
+   - Click "Run workflow"
+   - Enter version number (e.g., `1.0.0`)
+   - Click "Run workflow"
+
+The workflow will:
+- Validate version format (must be `X.Y.Z`)
+- Run tests on all platforms
+- Build binaries with version embedded
+- Create git tag and GitHub Release
+- Generate changelog from merged PRs
+
+**Supported platforms:**
+- Windows (amd64, arm64)
+- macOS (amd64, arm64)
+- Linux (amd64)
+
+---
 
 ## Adding a New Runtime Provider
 
 1. Create `src/runtimes/<name>/provider.go`
-2. Implement the `Provider` interface (which includes all `ShimProvider` methods)
+2. Implement the `Provider` interface
 3. Import in `src/main.go` and `src/cmd/shim/main.go`
 
 ```go
-// Runtimes auto-register on startup
+package ruby
+
+import "dtvem/internal/runtime"
+
+type Provider struct{}
+
+func NewProvider() *Provider {
+    return &Provider{}
+}
+
 func init() {
     runtime.Register(NewProvider())
 }
+
+// Implement all Provider interface methods...
+func (p *Provider) Name() string { return "ruby" }
+func (p *Provider) DisplayName() string { return "Ruby" }
+func (p *Provider) Shims() []string { return []string{"ruby", "gem", "bundle", "irb"} }
+// ... etc
 ```
 
-See [Provider Interfaces](https://github.com/dtvem/dtvem#provider-interfaces) in the README for interface details.
+See [Architecture](Architecture) for interface details.
+
+---
 
 ## Project Structure
 
@@ -131,7 +265,7 @@ dtvem/
 ├── src/
 │   ├── cmd/                  # CLI commands
 │   │   ├── shim/             # Shim executable
-│   │   ├── init.go           # Init command
+│   │   ├── init.go
 │   │   ├── install.go
 │   │   ├── migrate.go
 │   │   └── ...
@@ -147,10 +281,12 @@ dtvem/
 │   │   └── node/
 │   └── main.go
 ├── .github/workflows/        # CI/CD workflows
-├── docs/                     # Documentation
 ├── dist/                     # Build outputs
+├── schemas/                  # JSON schemas
 └── package.json              # npm scripts
 ```
+
+---
 
 ## Getting Help
 

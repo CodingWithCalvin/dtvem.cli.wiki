@@ -7,24 +7,48 @@
 - **Multi-Runtime**: Manage Python, Node.js (and more coming) with one tool
 - **Shim-Based**: Automatic version switching without shell hooks
 
-## Wiki Contents
+> **"One tool. All runtimes. All platforms. No shell hacks."**
+
+## Getting Started
+
+| Step | Guide |
+|------|-------|
+| 1 | [Installation](Installation) - Install dtvem on your platform |
+| 2 | [Quick Start](Quick-Start) - Get up and running in 5 minutes |
+| 3 | [Migration](Migration) - Import from nvm, pyenv, etc. |
+
+## Documentation
+
+### User Guide
 
 | Page | Description |
 |------|-------------|
-| [Installation](Installation) | Install dtvem on Windows, macOS, or Linux |
+| [Installation](Installation) | Install on Windows, macOS, or Linux |
 | [Quick Start](Quick-Start) | Get up and running in 5 minutes |
 | [Commands](Commands) | Complete command reference |
-| [Configuration](Configuration) | Configuration files and environment variables |
+| [Configuration](Configuration) | Config files and environment variables |
+| [Migration](Migration) | Import from nvm, pyenv, fnm, etc. |
+
+### Reference
+
+| Page | Description |
+|------|-------------|
+| [Architecture](Architecture) | How dtvem works (shims, version resolution) |
 | [FAQ](FAQ) | Frequently asked questions |
-| [Competitive Analysis](Competitive-Analysis) | How dtvem compares to nvm, pyenv, asdf, mise |
-| [Roadmap](Roadmap) | Planned features and future runtimes |
-| [Development](Development) | Contributing, building, and CI/CD workflows |
+| [Competitive Analysis](Competitive-Analysis) | vs nvm, pyenv, asdf, mise |
+
+### For Contributors
+
+| Page | Description |
+|------|-------------|
+| [Development](Development) | Setup, testing, commit conventions, CI/CD |
+| [Roadmap](Roadmap) | Planned features and runtimes |
 
 ## Quick Links
 
 - [GitHub Repository](https://github.com/dtvem/dtvem)
-- [Issues & Feature Requests](https://github.com/dtvem/dtvem/issues)
 - [Releases](https://github.com/dtvem/dtvem/releases)
+- [Issues & Feature Requests](https://github.com/dtvem/dtvem/issues)
 
 ## Current Status
 
@@ -39,6 +63,6 @@
 
 ## The dtvem Difference
 
-> **"One tool. All runtimes. All platforms. No shell hacks."**
-
 Unlike nvm (Unix-only), pyenv (requires shell integration), or asdf (no Windows), dtvem provides a consistent experience everywhere with zero configuration.
+
+See [Competitive Analysis](Competitive-Analysis) for detailed comparisons.
