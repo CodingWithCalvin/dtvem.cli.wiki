@@ -18,6 +18,7 @@
 | [FAQ](FAQ) | Frequently asked questions |
 | [Competitive Analysis](Competitive-Analysis) | How dtvem compares to nvm, pyenv, asdf, mise |
 | [Roadmap](Roadmap) | Planned features and future runtimes |
+| [Development](Development) | Contributing, building, and CI/CD workflows |
 
 ## Quick Links
 

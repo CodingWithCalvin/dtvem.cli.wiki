@@ -71,6 +71,15 @@ Core improvements and infrastructure.
 | Config preservation | [#9](https://github.com/dtvem/dtvem/issues/9) | Settings migration |
 | Cleanup improvements | [#10](https://github.com/dtvem/dtvem/issues/10) | Better version manager cleanup |
 
+## Recently Completed
+
+| Feature | Issue/PR | Notes |
+|---------|----------|-------|
+| npm scripts for development | [#20](https://github.com/dtvem/dtvem/issues/20), [#84](https://github.com/dtvem/dtvem/pull/84) | format, lint, test, build, install, clean, check |
+| Enhanced release notes | [#76](https://github.com/dtvem/dtvem/issues/76), [#77](https://github.com/dtvem/dtvem/pull/77)-[#82](https://github.com/dtvem/dtvem/pull/82) | Categorization, /release-note, /skip-changelog |
+| Preview changelog workflow | [#77](https://github.com/dtvem/dtvem/pull/77) | On-demand release notes preview |
+| Shared changelog workflow | [#83](https://github.com/dtvem/dtvem/pull/83) | Reusable across org repos |
+
 ## Phase 2: Future Features
 
 Longer-term features under consideration.
@@ -81,7 +90,6 @@ Longer-term features under consideration.
 | Web UI | [#22](https://github.com/dtvem/dtvem/issues/22) | Browser-based management |
 | Team features | [#23](https://github.com/dtvem/dtvem/issues/23) | Lock files, shared config |
 | Advanced features | [#24](https://github.com/dtvem/dtvem/issues/24) | Aliasing, Docker, conflicts |
-| Task runner | [#20](https://github.com/dtvem/dtvem/issues/20) | Common dev tasks |
 | Documentation website | [#42](https://github.com/dtvem/dtvem/issues/42) | dtvem.io |
 
 ## Design Philosophy
