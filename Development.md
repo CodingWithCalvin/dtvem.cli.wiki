@@ -64,7 +64,7 @@ cd src && go test ./internal/config -v
 cd src && go test -cover ./...
 ```
 
-**Test Coverage (63+ tests):**
+**Test Coverage:**
 - `internal/config` - Path helpers, environment variables, version resolution
 - `internal/path` - PATH checking, shim directory resolution
 - `internal/shim` - Runtime shim name mapping, file operations
@@ -73,6 +73,7 @@ cd src && go test -cover ./...
 - `cmd` - Command validation and behavior
 - `runtimes/node` - Node.js provider contract validation
 - `runtimes/python` - Python provider contract validation
+- `runtimes/ruby` - Ruby provider contract validation
 
 ---
 
@@ -110,12 +111,14 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 
 - `node` - Node.js provider
 - `python` - Python provider
+- `ruby` - Ruby provider
 - `cli` - CLI commands
 - `install` - Installation logic
 - `migrate` - Migration functionality
 - `shim` - Shim system
 - `config` - Configuration handling
 - `path` - PATH management
+- `manifest` - Manifest system
 - `ui` - User interface / output
 
 ### Examples
@@ -228,9 +231,24 @@ The workflow will:
 
 ## Adding a New Runtime Provider
 
-1. Create `src/runtimes/<name>/provider.go`
-2. Implement the `Provider` interface
-3. Import in `src/main.go` and `src/cmd/shim/main.go`
+Adding a new runtime to dtvem involves multiple steps across code, manifests, workflows, and tests.
+
+### Overview
+
+| Step | Repository | Description |
+|------|------------|-------------|
+| 1 | dtvem | Implement provider code |
+| 2 | dtvem | Create upstream manifest |
+| 3 | dtvem | Update mirror scripts |
+| 4 | dtvem | Update mirror workflows |
+| 5 | dtvem/.github | Add integration test workflows |
+| 6 | dtvem | Add unit tests |
+
+---
+
+### Step 1: Implement Provider Code
+
+Create the provider in `src/runtimes/<name>/provider.go`:
 
 ```go
 package ruby
@@ -254,7 +272,175 @@ func (p *Provider) Shims() []string { return []string{"ruby", "gem", "bundle", "
 // ... etc
 ```
 
-See [Architecture](Architecture) for interface details.
+Import the provider in both entry points:
+- `src/main.go`
+- `src/cmd/shim/main.go`
+
+See [Architecture](Architecture) for the full `Provider` interface.
+
+---
+
+### Step 2: Create Upstream Manifest
+
+Create `src/internal/manifest/data/<runtime>.json` with upstream download URLs:
+
+```json
+{
+  "version": 1,
+  "versions": {
+    "3.3.0": {
+      "darwin-amd64": {
+        "url": "https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.0-darwin-amd64.tar.gz",
+        "sha256": "abc123..."
+      },
+      "darwin-arm64": {
+        "url": "https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.0-darwin-arm64.tar.gz",
+        "sha256": "def456..."
+      }
+    }
+  }
+}
+```
+
+**Required platforms:**
+- `darwin-amd64` (macOS Intel)
+- `darwin-arm64` (macOS Apple Silicon)
+- `linux-amd64` (Linux x64)
+- `windows-amd64` (Windows x64)
+- `windows-arm64` (Windows ARM) - if available
+
+**SHA256 checksums:** Include upstream checksums when available. The mirror script will generate them if not provided.
+
+---
+
+### Step 3: Update Mirror Scripts
+
+Update `scripts/mirror-binaries/main.go`:
+
+1. Add the runtime to the list of supported runtimes
+2. Implement any runtime-specific URL transformation logic
+3. Handle archive format differences (`.tar.gz`, `.zip`, `.7z`)
+
+The mirror script:
+- Downloads binaries from upstream URLs
+- Uploads to R2 with immutable cache headers
+- Creates `.meta.json` files with checksums and provenance
+
+---
+
+### Step 4: Update Mirror Workflows
+
+Update workflows in `dtvem/.github/workflows/`:
+
+**`mirror-sync.yml`** - Daily sync workflow:
+```yaml
+strategy:
+  matrix:
+    runtime: [node, python, ruby, <new-runtime>]
+```
+
+**`mirror-all.yml`** - Full re-mirror workflow:
+```yaml
+inputs:
+  runtime:
+    type: choice
+    options:
+      - all
+      - node
+      - python
+      - ruby
+      - <new-runtime>
+```
+
+**`generate-manifests-from-r2.yml`** - Manifest generation:
+- Add the runtime to the manifest generation matrix
+- Ensure embedded manifest path is correct
+
+**`deploy-manifests.yml`** - Manifest deployment:
+- Add the runtime manifest to the deployment list
+
+---
+
+### Step 5: Add Integration Test Workflows
+
+Create reusable workflows in [dtvem/.github](https://github.com/dtvem/.github):
+
+**Core integration test** - `.github/workflows/integration-test-<runtime>.yml`:
+- Tests install, list, version switching
+- Runs on ubuntu-latest, macos-latest, windows-latest
+
+**Migration orchestrator** - `.github/workflows/integration-test-migrations-<runtime>.yml`:
+- Calls platform-specific migration tests
+
+**Platform migration tests** (6 workflows per runtime):
+```
+integration-test-migrate-<runtime>-ubuntu-system.yml
+integration-test-migrate-<runtime>-ubuntu-<tool>.yml
+integration-test-migrate-<runtime>-macos-system.yml
+integration-test-migrate-<runtime>-macos-<tool>.yml
+integration-test-migrate-<runtime>-windows-system.yml
+integration-test-migrate-<runtime>-windows-<tool>.yml
+```
+
+Replace `<tool>` with the version manager being migrated from (e.g., `rbenv`, `pyenv`, `nvm`).
+
+---
+
+### Step 6: Add Unit Tests
+
+Create `src/runtimes/<runtime>/provider_test.go`:
+
+```go
+func TestProviderContract(t *testing.T) {
+    runtime.TestProviderContract(t, NewProvider())
+}
+```
+
+The `TestProviderContract` harness validates:
+- Required methods return valid values
+- Shims are properly defined
+- Version detection works correctly
+
+---
+
+### Binary Distribution Architecture
+
+```
+Upstream Sources → Mirror Script → R2 Builds Bucket → Manifest Generator → R2 Manifests Bucket
+                                                                                    ↓
+                                                                           Embedded in CLI
+```
+
+**R2 Bucket Structure:**
+```
+builds.dtvem.io/
+├── <runtime>/
+│   ├── <version>/
+│   │   ├── <platform>.tar.gz
+│   │   └── <platform>.meta.json
+```
+
+**Manifest URLs:**
+- Live: `https://manifests.dtvem.io/<runtime>.json`
+- Embedded: `src/internal/manifest/data/<runtime>.json`
+
+---
+
+### Checklist
+
+- [ ] Provider code in `src/runtimes/<name>/`
+- [ ] Provider imported in `src/main.go` and `src/cmd/shim/main.go`
+- [ ] Upstream manifest in `src/internal/manifest/data/<name>.json`
+- [ ] Mirror script updated for new runtime
+- [ ] `mirror-sync.yml` updated
+- [ ] `mirror-all.yml` updated
+- [ ] `generate-manifests-from-r2.yml` updated
+- [ ] `deploy-manifests.yml` updated
+- [ ] Integration test workflow in `.github` repo
+- [ ] Migration test workflows (6 per runtime)
+- [ ] Unit tests with provider contract validation
+- [ ] Scope added to commit convention (this wiki)
+- [ ] Runtime added to Roadmap (this wiki)
 
 ---
 
@@ -272,14 +458,20 @@ dtvem/
 │   ├── internal/
 │   │   ├── config/           # Configuration & paths
 │   │   ├── download/         # Download utilities
+│   │   ├── manifest/         # Manifest loading & caching
+│   │   │   └── data/         # Embedded manifest JSON files
 │   │   ├── path/             # PATH configuration
 │   │   ├── runtime/          # Plugin system core
 │   │   ├── shim/             # Shim management
 │   │   └── ui/               # Colored output
 │   ├── runtimes/             # Runtime providers
+│   │   ├── node/
 │   │   ├── python/
-│   │   └── node/
+│   │   └── ruby/
 │   └── main.go
+├── scripts/
+│   ├── mirror-binaries/      # R2 binary mirroring tool
+│   └── generate-manifests-from-r2/  # Manifest generation tool
 ├── .github/workflows/        # CI/CD workflows
 ├── dist/                     # Build outputs
 ├── schemas/                  # JSON schemas
