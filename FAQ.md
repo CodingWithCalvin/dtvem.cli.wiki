@@ -7,7 +7,7 @@
 - [Will shims feel foreign to Unix users?](#shims-unix)
 - [Could PATH configuration conflict with existing setups?](#path-conflicts)
 - [Do auto-install prompts interrupt workflows?](#auto-install)
-- [Why only 2 runtimes (Node.js, Python) right now?](#runtime-count)
+- [Will more runtimes be added?](#runtime-count)
 - [How do I handle team/shared configuration?](#team-config)
 
 ---
@@ -58,9 +58,9 @@ Shims are well-established on Unix - rbenv, nodenv, and pyenv all use them. The 
 The prompt only appears when a requested version is missing - an error would occur anyway. The prompt offers a solution rather than just failing. For non-interactive use (CI/CD), set `DTVEM_AUTO_INSTALL=false` to disable prompts entirely.
 
 <a id="runtime-count"></a>
-**Why only 2 runtimes (Node.js, Python) right now?**
+**Will more runtimes be added?**
 
-This is intentional MVP scoping. Node.js and Python cover the vast majority of developer workflows. By focusing on two runtimes first, we validate the architecture before expanding. The Provider interface is designed for extensibility - adding new runtimes is tracked in [GitHub Issues](https://github.com/dtvem/dtvem/issues).
+Yes. dtvem currently supports Python, Node.js, and Ruby, with Go, Rust, Java, and .NET coming soon. The Provider interface is designed for extensibility - adding new runtimes is tracked in [GitHub Issues](https://github.com/dtvem/dtvem/issues).
 
 <a id="team-config"></a>
 **How do I handle team/shared configuration?**

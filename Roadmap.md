@@ -8,10 +8,12 @@ All items are tracked as [GitHub Issues](https://github.com/dtvem/dtvem/issues).
 |---------|--------|
 | Python provider | Complete |
 | Node.js provider | Complete |
-| Migration (nvm, pyenv) | Complete |
+| Ruby provider | Complete |
+| Migration (nvm, pyenv, rbenv) | Complete |
 | Auto-install | Complete |
 | System fallback | Complete |
 | Cross-platform (Win/Mac/Linux) | Complete |
+| Documentation website | Complete |
 
 ## Phase 1: Additional Runtimes
 
@@ -19,7 +21,6 @@ High-priority runtime providers to expand dtvem's coverage.
 
 | Runtime | Issue | Priority | Notes |
 |---------|-------|----------|-------|
-| Ruby | [#37](https://github.com/dtvem/dtvem/issues/37) | High | No modern Windows solution exists |
 | Go | [#38](https://github.com/dtvem/dtvem/issues/38) | High | gvm doesn't support Windows |
 | Rust | [#39](https://github.com/dtvem/dtvem/issues/39) | Medium | rustup works well already |
 | Java/JDK | [#40](https://github.com/dtvem/dtvem/issues/40) | High | sdkman requires WSL on Windows |
@@ -90,7 +91,7 @@ Longer-term features under consideration.
 | Web UI | [#22](https://github.com/dtvem/dtvem/issues/22) | Browser-based management |
 | Team features | [#23](https://github.com/dtvem/dtvem/issues/23) | Lock files, shared config |
 | Advanced features | [#24](https://github.com/dtvem/dtvem/issues/24) | Aliasing, Docker, conflicts |
-| Documentation website | [#42](https://github.com/dtvem/dtvem/issues/42) | dtvem.io |
+| Documentation website | [#42](https://github.com/dtvem/dtvem/issues/42) | Complete: [dtvem.io](https://dtvem.io) |
 
 ## Design Philosophy
 
@@ -107,7 +108,7 @@ As dtvem grows, these principles guide development:
 Want to help? Great areas to contribute:
 
 - **Good First Issues**: Shell completion (#43-46), list enhancements (#8)
-- **Runtime Providers**: Ruby, Go, Java, PHP (if you have domain expertise)
+- **Runtime Providers**: Go, Java, PHP, .NET (if you have domain expertise)
 - **Documentation**: Guides, examples, tutorials
 - **Testing**: Integration tests, cross-platform testing
 
